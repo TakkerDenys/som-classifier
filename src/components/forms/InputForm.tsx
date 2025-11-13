@@ -89,7 +89,7 @@ export function InputForm() {
                         id="numbers-input"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        placeholder="Введіть числа через кому або пробіл&#10;Наприклад: 1, 2, 3, 4, 5&#10;або кожне число з нового рядка"
+                        placeholder={`Введіть числа через кому або пробіл Наприклад 1, 2, 3, 4, 5 або кожне число з нового рядка`}
                         disabled={isLoading}
                         rows={6}
                         className={`

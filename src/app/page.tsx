@@ -1,11 +1,17 @@
 'use client';
 
+import {useState} from 'react';
 import {Header} from '@/components/shared/Header';
 import {Button} from '@/components/ui/Button';
 import {InputForm} from "@/components/forms/InputForm";
 import {ResultDisplay} from "@/components/shared/ResultDisplay";
+import {HelpModal} from "@/components/shared/HelpModal";
+import {SettingsModal} from "@/components/shared/SettingsModal";
 
 export default function Home() {
+    const [isHelpOpen, setIsHelpOpen] = useState(false);
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
     return (
         <div className="min-h-screen flex flex-col">
             <Header
@@ -13,10 +19,18 @@ export default function Home() {
                 subtitle="Simple template"
                 actions={
                     <>
-                        <Button variant="secondary" size="sm">
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setIsSettingsOpen(true)}
+                        >
                             Налаштування
                         </Button>
-                        <Button variant="primary" size="sm">
+                        <Button
+                            variant="primary"
+                            size="sm"
+                            onClick={() => setIsHelpOpen(true)}
+                        >
                             Довідка
                         </Button>
                     </>
@@ -29,16 +43,25 @@ export default function Home() {
                         <h2 className="text-lg font-semibold text-gray-900 mb-4">
                             Введення даних
                         </h2>
-                        <InputForm />
+                        <InputForm/>
                     </div>
                     <div>
                         <h2 className="text-lg font-semibold text-gray-900 mb-4">
                             Результати
                         </h2>
-                        <ResultDisplay />
+                        <ResultDisplay/>
                     </div>
                 </div>
             </main>
+
+            <HelpModal
+                isOpen={isHelpOpen}
+                onClose={() => setIsHelpOpen(false)}
+            />
+            <SettingsModal
+                isOpen={isSettingsOpen}
+                onClose={() => setIsSettingsOpen(false)}
+            />
         </div>
     );
 }
