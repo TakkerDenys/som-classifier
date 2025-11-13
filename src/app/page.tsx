@@ -2,13 +2,15 @@
 
 import {Header} from '@/components/shared/Header';
 import {Button} from '@/components/ui/Button';
+import {InputForm} from "@/components/forms/InputForm";
+import {ResultDisplay} from "@/components/shared/ResultDisplay";
 
 export default function Home() {
     return (
         <div className="min-h-screen flex flex-col">
             <Header
-                title="Лабораторна робота №X"
-                subtitle="Назва лабораторної роботи"
+                title="Template for laboratory work"
+                subtitle="Simple template"
                 actions={
                     <>
                         <Button variant="secondary" size="sm">
@@ -27,22 +29,13 @@ export default function Home() {
                         <h2 className="text-lg font-semibold text-gray-900 mb-4">
                             Введення даних
                         </h2>
-                        {/* Тут буде форма */}
-                        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-                            <p className="text-gray-600">
-                                Тут буде форма для введення даних
-                            </p>
-                        </div>
+                        <InputForm />
                     </div>
                     <div>
                         <h2 className="text-lg font-semibold text-gray-900 mb-4">
                             Результати
                         </h2>
-                        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-6">
-                            <p className="text-gray-600">
-                                Тут будуть відображатись результати
-                            </p>
-                        </div>
+                        <ResultDisplay />
                     </div>
                 </div>
             </main>

@@ -1,10 +1,25 @@
 export interface InputData {
-    value1: number;
-    value2: number;
+    numbers: number[];
 }
 
 export interface CalculationResult {
-    result: number;
+    // Кількість елементів
+    count: number;
+    // Середнє арифметичне
+    mean: number;
+    // Медіана
+    median: number;
+    // Дисперсія
+    variance: number;
+    // Стандартне відхилення
+    standardDeviation: number;
+    // Мінімальне значення
+    min: number;
+    // Максимальне значення
+    max: number;
+    // Сума всіх елементів
+    sum: number;
+    // Кроки обчислень
     steps?: string[];
 }
 
