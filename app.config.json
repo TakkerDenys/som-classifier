@@ -1,0 +1,19 @@
+{
+    "version": "1.0.0",
+    "ui": {
+        "primaryColor": "#2563eb",
+        "language": "uk"
+    },
+    "paths": {
+        "logFile": "logs/app.log",
+        "defaultExportName": "som-result.json"
+    },
+    "defaults": {
+        "rows": 8,
+        "cols": 8,
+        "alpha0": 0.5,
+        "sigma0": 3,
+        "epochs": 100,
+        "normalization": "minmax"
+    }
+}
