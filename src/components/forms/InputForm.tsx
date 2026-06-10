@@ -1,14 +1,13 @@
 'use client';
 
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {Button} from '@/components/ui/Button';
 import {Card} from '@/components/ui/Card';
 import {Input} from '@/components/ui/Input';
 import {useLabStore} from '@/store/lab.store';
-import {trainSom} from '@/lib/calculations/som';
 import {parseCsv} from '@/lib/utils';
 import {IRIS_DATASET} from '@/lib/data/iris';
-import type {Dataset, NormalizationMethod, SomConfig} from '@/lib/types';
+import type {Dataset, NormalizationMethod, SomConfig, SomResult} from '@/lib/types';
 
 type DatasetSource = 'iris' | 'csv';
 
@@ -46,6 +45,27 @@ export function InputForm() {
     const setLoadingState = useLabStore((state) => state.setLoadingState);
     const loadingState = useLabStore((state) => state.loadingState);
     const isLoading = loadingState === 'loading';
+
+    // Підтягуємо стартові значення з зовнішнього конфіга (читається на сервері).
+    useEffect(() => {
+        fetch('/api/config')
+            .then((res) => (res.ok ? res.json() : null))
+            .then((cfg) => {
+                if (!cfg?.defaults) return;
+                const d = cfg.defaults;
+                setValues({
+                    rows: String(d.rows),
+                    cols: String(d.cols),
+                    alpha0: String(d.alpha0),
+                    sigma0: String(d.sigma0),
+                    epochs: String(d.epochs),
+                    normalization: d.normalization,
+                });
+            })
+            .catch(() => {
+                // Якщо конфіг недоступний — лишаємо вшиті значення за замовчуванням.
+            });
+    }, []);
 
     const update = (field: keyof FormValues, value: string) =>
         setValues((prev) => ({...prev, [field]: value}));
@@ -120,12 +140,18 @@ export function InputForm() {
         setDataset(dataset);
 
         try {
-            // Тимчасово навчаємо в браузері. У Фазі 3 — через POST /api/train.
+            // Навчання виконує сервер (/api/train): там само ведеться реальний .log.
             setLoadingState('loading');
-            // Даємо UI перемалюватись у стан "loading" перед синхронним навчанням.
-            await new Promise((resolve) => setTimeout(resolve, 0));
-            const result = trainSom(dataset.samples, config, dataset.featureNames);
-            setResult(result);
+            const res = await fetch('/api/train', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({config, dataset}),
+            });
+            const data = (await res.json()) as {result?: SomResult; error?: string};
+            if (!res.ok || !data.result) {
+                throw new Error(data.error ?? 'Не вдалося навчити мережу на сервері');
+            }
+            setResult(data.result);
         } catch (err) {
             setStoreError(err instanceof Error ? err.message : 'Невідома помилка під час навчання');
         }

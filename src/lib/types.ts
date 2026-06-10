@@ -67,3 +67,25 @@ export interface SomResult {
 
 // Стан асинхронної операції навчання (використовується у store та UI).
 export type LoadingState = 'idle' | 'loading' | 'success' | 'error';
+
+// Структура зовнішнього конфіг-файлу app.config.json (вимога лабораторної:
+// версія, шляхи, колір/мова UI та параметри мережі винесені у файл).
+export interface AppConfig {
+    version: string;
+    ui: {
+        primaryColor: string;
+        language: string;
+    };
+    paths: {
+        logFile: string;
+        defaultExportName: string;
+    };
+    defaults: {
+        rows: number;
+        cols: number;
+        alpha0: number;
+        sigma0: number;
+        epochs: number;
+        normalization: NormalizationMethod;
+    };
+}
