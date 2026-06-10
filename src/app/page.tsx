@@ -15,8 +15,8 @@ export default function Home() {
     return (
         <div className="min-h-screen flex flex-col">
             <Header
-                title="Template for laboratory work"
-                subtitle="Simple template"
+                title="Класифікатор на мережі Кохонена (SOM)"
+                subtitle="Навчання, класифікація та візуалізація"
                 actions={
                     <>
                         <Button
@@ -41,13 +41,13 @@ export default function Home() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div>
                         <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                            Введення даних
+                            Параметри та дані
                         </h2>
                         <InputForm/>
                     </div>
                     <div>
                         <h2 className="text-lg font-semibold text-gray-900 mb-4">
-                            Результати
+                            Результати навчання
                         </h2>
                         <ResultDisplay/>
                     </div>

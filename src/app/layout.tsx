@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "Лабораторна робота - Template",
-    description: "Template для математичних/алгоритмічних лабораторних робіт",
+    title: "Мережа Кохонена (SOM) — класифікатор",
+    description: "Навчання SOM, класифікація даних та візуалізація результатів",
 };
 
 export default function RootLayout({

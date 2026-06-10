@@ -1,41 +1,118 @@
+'use client';
+
+import {useEffect, useState} from 'react';
 import {Modal} from '@/components/ui/Modal';
+import {Button} from '@/components/ui/Button';
+import type {AppConfig} from '@/lib/types';
 
 interface SettingsModalProps {
     isOpen: boolean;
     onClose: () => void;
 }
 
+type Status = 'idle' | 'loading' | 'saving' | 'saved' | 'error';
+
 export function SettingsModal({isOpen, onClose}: SettingsModalProps) {
+    const [version, setVersion] = useState('');
+    const [primaryColor, setPrimaryColor] = useState('#2563eb');
+    const [language, setLanguage] = useState('uk');
+    const [status, setStatus] = useState<Status>('idle');
+    const [message, setMessage] = useState('');
+
+    // Підвантажуємо актуальний конфіг із зовнішнього файлу при відкритті.
+    useEffect(() => {
+        if (!isOpen) return;
+        setStatus('loading');
+        fetch('/api/config')
+            .then((res) => (res.ok ? res.json() : Promise.reject()))
+            .then((cfg: AppConfig) => {
+                setVersion(cfg.version);
+                setPrimaryColor(cfg.ui.primaryColor);
+                setLanguage(cfg.ui.language);
+                setStatus('idle');
+            })
+            .catch(() => {
+                setStatus('error');
+                setMessage('Не вдалося завантажити налаштування');
+            });
+    }, [isOpen]);
+
+    // Зберігаємо редаговані поля назад у файл (сервер також залогує дію).
+    const handleSave = async () => {
+        try {
+            setStatus('saving');
+            const res = await fetch('/api/config', {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ui: {primaryColor, language}}),
+            });
+            if (!res.ok) throw new Error();
+            setStatus('saved');
+            setMessage('Налаштування збережено у app.config.json');
+        } catch {
+            setStatus('error');
+            setMessage('Не вдалося зберегти налаштування');
+        }
+    };
+
     return (
         <Modal isOpen={isOpen} onClose={onClose} title="Налаштування">
-            <div className="text-center py-8">
-                <svg
-                    className="w-16 h-16 mx-auto text-gray-300 mb-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                >
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0
-  001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426
-  1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924
-  0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                    />
-                    <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.5}
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                </svg>
-                <p className="text-gray-600 text-lg">
-                    Налаштувань поки що немає
-                </p>
-                <p className="text-gray-400 text-sm mt-2">
-                    Ця функція буде додана в майбутніх версіях
+            <div className="space-y-5">
+                {/* Версія застосунку (лише читання, з конфіг-файлу) */}
+                <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-600">Версія застосунку</span>
+                    <span className="font-mono text-gray-900">{version || '—'}</span>
+                </div>
+
+                {/* Колір інтерфейсу */}
+                <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Основний колір інтерфейсу
+                    </label>
+                    <div className="flex items-center gap-3">
+                        <input
+                            type="color"
+                            value={primaryColor}
+                            onChange={(e) => setPrimaryColor(e.target.value)}
+                            className="h-9 w-14 rounded border border-gray-300 cursor-pointer"
+                        />
+                        <span className="font-mono text-sm text-gray-700">{primaryColor}</span>
+                    </div>
+                </div>
+
+                {/* Мова інтерфейсу */}
+                <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Мова інтерфейсу
+                    </label>
+                    <select
+                        value={language}
+                        onChange={(e) => setLanguage(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                        <option value="uk">Українська</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+
+                {/* Повідомлення статусу */}
+                {message && (
+                    <p className={`text-sm ${status === 'error' ? 'text-red-600' : 'text-green-700'}`}>
+                        {message}
+                    </p>
+                )}
+
+                <div className="flex justify-end gap-3 pt-2">
+                    <Button variant="secondary" onClick={onClose}>
+                        Закрити
+                    </Button>
+                    <Button onClick={handleSave} disabled={status === 'loading' || status === 'saving'}>
+                        {status === 'saving' ? 'Збереження...' : 'Зберегти'}
+                    </Button>
+                </div>
+
+                <p className="text-xs text-gray-400">
+                    Налаштування зберігаються у зовнішньому файлі app.config.json і читаються при запуску.
                 </p>
             </div>
         </Modal>
