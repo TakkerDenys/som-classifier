@@ -29,6 +29,15 @@ describe('хелпери', () => {
         expect(applyNormalization([7], params)).toEqual([0]);
     });
 
+    // Регресія на BUG-001: великий набір не валить нормалізацію (раніше Math.min(...)
+    // кидав RangeError на ~200k+ елементів).
+    it('minmax не падає на великому наборі (200k зразків)', () => {
+        const samples = Array.from({length: 200_000}, (_, i) => ({features: [i]}));
+        const params = computeNormalization(samples, 'minmax');
+        expect(params.a[0]).toBe(0);
+        expect(params.b[0]).toBe(199_999);
+    });
+
     it('majorityVote повертає найчастішу мітку', () => {
         expect(majorityVote(['a', 'b', 'a'])).toBe('a');
         expect(majorityVote([])).toBeUndefined();

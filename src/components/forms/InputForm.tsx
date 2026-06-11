@@ -107,7 +107,7 @@ export function InputForm() {
         const alpha0 = floatInRange(values.alpha0, 0, 1);
         if (alpha0 === null) next.alpha0 = 'Число у діапазоні (0; 1]';
         const sigma0 = floatInRange(values.sigma0, 0, 100);
-        if (sigma0 === null) next.sigma0 = 'Додатне число';
+        if (sigma0 === null) next.sigma0 = 'Число у діапазоні (0; 100]';
 
         const dataset = source === 'iris' ? IRIS_DATASET : csvDataset;
         if (!dataset) next.dataset = 'Завантажте коректний CSV-файл із даними';
@@ -251,6 +251,7 @@ export function InputForm() {
                         value={values.sigma0}
                         onChange={(e) => update('sigma0', e.target.value)}
                         error={errors.sigma0}
+                        helperText="0 < σ₀ ≤ 100"
                         disabled={isLoading}
                     />
                 </div>

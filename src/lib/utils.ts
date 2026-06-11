@@ -29,8 +29,16 @@ export function computeNormalization(
         const column = samples.map((s) => s.features[j]);
 
         if (method === 'minmax') {
-            a[j] = Math.min(...column);
-            b[j] = Math.max(...column);
+            // Цикл замість Math.min(...column): spread падає на великих наборах
+            // (RangeError на ~200k+ елементів).
+            let min = column[0];
+            let max = column[0];
+            for (const v of column) {
+                if (v < min) min = v;
+                if (v > max) max = v;
+            }
+            a[j] = min;
+            b[j] = max;
         } else {
             const mean = column.reduce((acc, v) => acc + v, 0) / column.length;
             const variance =
