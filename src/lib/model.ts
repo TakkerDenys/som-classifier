@@ -36,8 +36,11 @@ export function parseModel(text: string): SomResult {
         throw new Error('Файл не є збереженою моделлю SOM');
     }
 
+    // Перевіряємо всі поля, потрібні для відновлення та візуалізацій
+    // (зокрема metrics і uMatrix — без них падали б крива навчання та U-matrix).
     const r = model.result as Partial<SomResult>;
-    if (!Array.isArray(r.neurons) || !r.config || !r.normalization || !Array.isArray(r.classes)) {
+    if (!Array.isArray(r.neurons) || !r.config || !r.normalization ||
+        !Array.isArray(r.classes) || !Array.isArray(r.metrics) || !Array.isArray(r.uMatrix)) {
         throw new Error('Модель пошкоджена або має невідому структуру');
     }
 

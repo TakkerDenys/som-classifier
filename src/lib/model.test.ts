@@ -30,4 +30,14 @@ describe('модель: збереження та завантаження', () 
         const broken = JSON.stringify({format: 'som-model', result: {config: {}}});
         expect(() => parseModel(broken)).toThrow(/пошкоджена|структуру/i);
     });
+
+    // Регресія на BUG-003: неповна модель (без metrics/uMatrix) має відхилятися,
+    // інакше падали б візуалізації.
+    it('модель без metrics/uMatrix → зрозуміла помилка', () => {
+        const partial = JSON.stringify({
+            format: 'som-model',
+            result: {neurons: [], config, normalization: {}, classes: []},
+        });
+        expect(() => parseModel(partial)).toThrow(/пошкоджена|структуру/i);
+    });
 });
