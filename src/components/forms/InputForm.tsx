@@ -6,6 +6,7 @@ import {Card} from '@/components/ui/Card';
 import {Input} from '@/components/ui/Input';
 import {useLabStore} from '@/store/lab.store';
 import {parseCsv} from '@/lib/utils';
+import {parseModel} from '@/lib/model';
 import {IRIS_DATASET} from '@/lib/data/iris';
 import type {Dataset, NormalizationMethod, SomConfig, SomResult} from '@/lib/types';
 
@@ -37,6 +38,7 @@ export function InputForm() {
     const [csvDataset, setCsvDataset] = useState<Dataset | null>(null);
     const [csvError, setCsvError] = useState('');
     const [errors, setErrors] = useState<Partial<Record<keyof FormValues | 'dataset', string>>>({});
+    const [modelError, setModelError] = useState('');
 
     const setConfig = useLabStore((state) => state.setConfig);
     const setDataset = useLabStore((state) => state.setDataset);
@@ -157,11 +159,24 @@ export function InputForm() {
         }
     };
 
+    // Завантаження раніше збереженої моделі з файлу та відновлення результату.
+    const handleLoadModel = async (file: File) => {
+        try {
+            const text = await file.text();
+            const result = parseModel(text);
+            setModelError('');
+            setResult(result);
+        } catch (err) {
+            setModelError(err instanceof Error ? err.message : 'Не вдалося завантажити модель');
+        }
+    };
+
     const handleReset = () => {
         setValues(initialValues);
         setSource('iris');
         setCsvDataset(null);
         setCsvError('');
+        setModelError('');
         setErrors({});
         useLabStore.getState().reset();
     };
@@ -288,6 +303,27 @@ export function InputForm() {
                     <Button type="button" variant="secondary" onClick={handleReset} disabled={isLoading}>
                         Скинути
                     </Button>
+                </div>
+
+                {/* Завантаження раніше збереженої моделі (альтернатива навчанню) */}
+                <div className="pt-2 border-t border-gray-200">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                        📂 Завантажити збережену модель
+                    </label>
+                    <input
+                        type="file"
+                        accept=".json,application/json"
+                        disabled={isLoading}
+                        onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) void handleLoadModel(file);
+                        }}
+                        className="block w-full text-sm text-gray-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-gray-200 hover:file:bg-gray-300"
+                    />
+                    {modelError && <p className="mt-1 text-sm text-red-600">{modelError}</p>}
+                    <p className="mt-1 text-xs text-gray-500">
+                        Відновлює результат навчання без повторного навчання
+                    </p>
                 </div>
             </form>
         </Card>

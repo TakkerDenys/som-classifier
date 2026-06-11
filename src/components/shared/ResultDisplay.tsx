@@ -3,6 +3,7 @@
 import {Card} from '@/components/ui/Card';
 import {Button} from '@/components/ui/Button';
 import {useLabStore} from '@/store/lab.store';
+import {serializeModel} from '@/lib/model';
 import type {Neuron, TrainingMetric} from '@/lib/types';
 
 // Палітра кольорів класів (циклічно, якщо класів більше за довжину).
@@ -159,6 +160,17 @@ export function ResultDisplay() {
         URL.revokeObjectURL(url);
     };
 
+    // Збереження навченої моделі у файл для подальшого завантаження без перенавчання.
+    const handleSaveModel = () => {
+        const blob = new Blob([serializeModel(result)], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'som-model.json';
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
     const metrics = [
         {label: 'Розмір сітки', value: `${rows} × ${cols}`},
         {label: 'Помилка квантизації (QE)', value: result.quantizationError.toFixed(4)},
@@ -177,9 +189,14 @@ export function ResultDisplay() {
                 <div>
                     <div className="flex items-center justify-between mb-2">
                         <h4 className="text-sm font-semibold text-gray-800">Метрики</h4>
-                        <Button size="sm" variant="secondary" onClick={handleExport}>
-                            Експорт JSON
-                        </Button>
+                        <div className="flex gap-2">
+                            <Button size="sm" variant="secondary" onClick={handleSaveModel}>
+                                💾 Зберегти модель
+                            </Button>
+                            <Button size="sm" variant="secondary" onClick={handleExport}>
+                                Експорт JSON
+                            </Button>
+                        </div>
                     </div>
                     <div className="overflow-hidden border border-gray-200 rounded-lg">
                         <table className="min-w-full divide-y divide-gray-200">
